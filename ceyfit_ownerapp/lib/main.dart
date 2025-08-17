@@ -1,48 +1,29 @@
 import 'package:flutter/material.dart';
+import 'gym_owner_dashboard.dart';
 import 'login_page.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(const CeyFitApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class CeyFitApp extends StatelessWidget {
+  const CeyFitApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Gym Manager',
-      themeMode: ThemeMode.system, // auto dark/light like your React code
-      theme: ThemeData(
-        brightness: Brightness.light,
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff4facfe)),
-      ),
-      darkTheme: ThemeData(
-        brightness: Brightness.dark,
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xffff6b6b),
-          brightness: Brightness.dark,
-        ),
-      ),
+      title: 'CeyFit Owner',
+      themeMode: ThemeMode.dark,
+      theme: ThemeData(brightness: Brightness.light, useMaterial3: true),
+      darkTheme: ThemeData(brightness: Brightness.dark, useMaterial3: true),
+
+      // If you start from the login page:
+      home: const LoginPage(),
+
+      // Make sure THIS route goes to the real dashboard:
       routes: {
-        '/': (_) => const LoginPage(),
-        '/dashboard': (_) => const _DashboardPlaceholder(),
+        '/dashboard': (_) => const GymOwnerDashboard(),
       },
-      initialRoute: '/',
-    );
-  }
-}
-
-class _DashboardPlaceholder extends StatelessWidget {
-  const _DashboardPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Dashboard')),
-      body: const Center(child: Text('You are logged in!')),
     );
   }
 }

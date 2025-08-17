@@ -114,7 +114,7 @@ class _LoginPageState extends State<LoginPage>
       textSecondary: const Color.fromRGBO(255, 255, 255, 0.70),
       inputBg: const Color.fromRGBO(255, 255, 255, 0.05),
       inputBorder: const Color.fromRGBO(255, 255, 255, 0.10),
-      inputFocusBorder: Color(0xff4ecdc4),
+      inputFocusBorder: const Color(0xff4ecdc4),
       buttonGradient: const LinearGradient(
         colors: [Color(0xffff6b6b), Color(0xfffeca57)],
         begin: Alignment.topLeft,
@@ -183,16 +183,20 @@ class _LoginPageState extends State<LoginPage>
 
     // Responsive paddings similar to your media queries
     final w = MediaQuery.of(context).size.width;
+    final h = MediaQuery.of(context).size.height;
     final isMobile = w <= 768;
     final isSmallMobile = w <= 480;
+    final isShortScreen = h <= 600; // Add height check
 
     final cardMaxWidth = w >= 1400
         ? 450.0
         : (w >= 1025 ? 400.0 : (w >= 769 ? 420.0 : double.infinity));
 
+    // Reduce padding on short screens
     final cardPadding = EdgeInsets.symmetric(
-      horizontal: isSmallMobile ? 20 : (isMobile ? 24 : 32),
-      vertical: isSmallMobile ? 24 : (isMobile ? 32 : 40),
+      horizontal: isSmallMobile ? 16 : (isMobile ? 20 : 32),
+      vertical:
+          isShortScreen ? 16 : (isSmallMobile ? 20 : (isMobile ? 28 : 40)),
     );
 
     return Scaffold(
@@ -203,7 +207,7 @@ class _LoginPageState extends State<LoginPage>
             decoration: BoxDecoration(gradient: t.bg),
           ),
 
-          // Radial “bubbles” overlay similar to your CSS radial-gradients
+          // Radial "bubbles" overlay similar to your CSS radial-gradients
           Positioned.fill(
             child: IgnorePointer(
               child: AnimatedOpacity(
@@ -254,7 +258,7 @@ class _LoginPageState extends State<LoginPage>
             ),
           ),
 
-          // Content
+          // Content - Made scrollable to prevent overflow
           SafeArea(
             child: Center(
               child: AnimatedBuilder(
@@ -267,10 +271,16 @@ class _LoginPageState extends State<LoginPage>
                       child: Padding(
                         padding: EdgeInsets.symmetric(
                           horizontal: isSmallMobile ? 8 : (isMobile ? 12 : 16),
-                          vertical: isSmallMobile ? 8 : (isMobile ? 12 : 16),
+                          vertical: isShortScreen
+                              ? 4
+                              : (isSmallMobile ? 8 : (isMobile ? 12 : 16)),
                         ),
                         child: ConstrainedBox(
-                          constraints: BoxConstraints(maxWidth: cardMaxWidth),
+                          constraints: BoxConstraints(
+                            maxWidth: cardMaxWidth,
+                            maxHeight:
+                                h * 0.95, // Limit height to 95% of screen
+                          ),
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               borderRadius:
@@ -291,310 +301,355 @@ class _LoginPageState extends State<LoginPage>
                                           255, 255, 255, 0.03)
                                       : const Color.fromRGBO(
                                           255, 255, 255, 0.95),
-                                  padding: cardPadding,
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    children: [
-                                      // Logo circle
-                                      Column(
-                                        children: [
-                                          Container(
-                                            width: isMobile ? 70 : 80,
-                                            height: isMobile ? 70 : 80,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              gradient: t.buttonGradient,
-                                              border: Border.all(
-                                                  color: t.cardBorder,
-                                                  width: 2),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Theme.of(context)
-                                                              .brightness ==
-                                                          Brightness.dark
-                                                      ? const Color.fromRGBO(
-                                                          255, 107, 107, 0.3)
-                                                      : const Color.fromRGBO(
-                                                          79, 172, 254, 0.3),
-                                                  blurRadius: 30,
-                                                ),
-                                              ],
-                                            ),
-                                            alignment: Alignment.center,
-                                            child: Text(
-                                              '🏋️',
-                                              style: TextStyle(
-                                                fontSize: isMobile ? 28 : 32,
-                                              ),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 12),
-                                          Text(
-                                            'Welcome Back',
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              fontSize: isMobile ? 24 : 28,
-                                              fontWeight: FontWeight.w700,
-                                              color: t.textPrimary,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 8),
-                                          Text(
-                                            'Sign in to your gym management account',
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              fontSize: isMobile ? 14.5 : 16,
-                                              height: 1.5,
-                                              color: t.textSecondary,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      SizedBox(height: isMobile ? 20 : 24),
-
-                                      // Form
-                                      Form(
-                                        key: _formKey,
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.stretch,
+                                  child: SingleChildScrollView(
+                                    // Add scrolling capability
+                                    padding: cardPadding,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        // Logo circle
+                                        Column(
                                           children: [
-                                            // Username
-                                            _LabeledField(
-                                              label: 'Username',
-                                              textColor: t.textSecondary,
-                                              child: Focus(
-                                                onFocusChange: (_) =>
-                                                    setState(() {}),
-                                                child: TextFormField(
-                                                  controller: _usernameCtrl,
-                                                  focusNode: _usernameFocus,
-                                                  textInputAction:
-                                                      TextInputAction.next,
-                                                  style: TextStyle(
-                                                      color: t.textPrimary,
-                                                      fontSize:
-                                                          isMobile ? 16 : 16),
-                                                  decoration: InputDecoration(
-                                                    hintText:
-                                                        'Enter your username',
-                                                    filled: true,
-                                                    fillColor: t.inputBg,
-                                                    contentPadding:
-                                                        EdgeInsets.symmetric(
-                                                      vertical:
-                                                          isMobile ? 14 : 16,
-                                                      horizontal:
-                                                          isMobile ? 16 : 20,
-                                                    ),
-                                                    border:
-                                                        _outline(t.inputBorder),
-                                                    enabledBorder:
-                                                        _outline(t.inputBorder),
-                                                    focusedBorder: _outline(
-                                                        t.inputFocusBorder),
+                                            Container(
+                                              width: isShortScreen
+                                                  ? 60
+                                                  : (isMobile ? 70 : 80),
+                                              height: isShortScreen
+                                                  ? 60
+                                                  : (isMobile ? 70 : 80),
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                gradient: t.buttonGradient,
+                                                border: Border.all(
+                                                    color: t.cardBorder,
+                                                    width: 2),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: Theme.of(context)
+                                                                .brightness ==
+                                                            Brightness.dark
+                                                        ? const Color.fromRGBO(
+                                                            255, 107, 107, 0.3)
+                                                        : const Color.fromRGBO(
+                                                            79, 172, 254, 0.3),
+                                                    blurRadius: 30,
                                                   ),
-                                                  validator: (v) {
-                                                    final value =
-                                                        (v ?? '').trim();
-                                                    if (value.isEmpty)
-                                                      return 'Username is required';
-                                                    if (value.length < 3)
-                                                      return 'Username must be at least 3 characters';
-                                                    return null;
-                                                  },
-                                                  onFieldSubmitted: (_) =>
-                                                      _passwordFocus
-                                                          .requestFocus(),
+                                                ],
+                                              ),
+                                              alignment: Alignment.center,
+                                              child: Text(
+                                                '🏋️',
+                                                style: TextStyle(
+                                                  fontSize: isShortScreen
+                                                      ? 24
+                                                      : (isMobile ? 28 : 32),
                                                 ),
                                               ),
                                             ),
-
                                             SizedBox(
-                                                height: isMobile ? 16 : 18),
-
-                                            // Password
-                                            _LabeledField(
-                                              label: 'Password',
-                                              textColor: t.textSecondary,
-                                              child: Focus(
-                                                onFocusChange: (_) =>
-                                                    setState(() {}),
-                                                child: TextFormField(
-                                                  controller: _passwordCtrl,
-                                                  focusNode: _passwordFocus,
-                                                  obscureText: true,
-                                                  style: TextStyle(
-                                                      color: t.textPrimary,
-                                                      fontSize:
-                                                          isMobile ? 16 : 16),
-                                                  decoration: InputDecoration(
-                                                    hintText:
-                                                        'Enter your password',
-                                                    filled: true,
-                                                    fillColor: t.inputBg,
-                                                    contentPadding:
-                                                        EdgeInsets.symmetric(
-                                                      vertical:
-                                                          isMobile ? 14 : 16,
-                                                      horizontal:
-                                                          isMobile ? 16 : 20,
-                                                    ),
-                                                    border:
-                                                        _outline(t.inputBorder),
-                                                    enabledBorder:
-                                                        _outline(t.inputBorder),
-                                                    focusedBorder: _outline(
-                                                        t.inputFocusBorder),
-                                                  ),
-                                                  validator: (v) {
-                                                    final value = (v ?? '');
-                                                    if (value.trim().isEmpty)
-                                                      return 'Password is required';
-                                                    if (value.length < 4)
-                                                      return 'Password must be at least 4 characters';
-                                                    return null;
-                                                  },
-                                                  onFieldSubmitted: (_) =>
-                                                      _submit(),
-                                                ),
+                                                height: isShortScreen ? 8 : 12),
+                                            Text(
+                                              'Welcome Back',
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                fontSize: isShortScreen
+                                                    ? 20
+                                                    : (isMobile ? 24 : 28),
+                                                fontWeight: FontWeight.w700,
+                                                color: t.textPrimary,
                                               ),
                                             ),
-
                                             SizedBox(
-                                                height: isMobile ? 18 : 20),
-
-                                            // Submit button
-                                            MouseRegion(
-                                              onEnter: (_) {
-                                                if (kIsWeb &&
-                                                    !_isLoading &&
-                                                    !isMobile) {
-                                                  setState(() =>
-                                                      _isHoveringBtn = true);
-                                                }
-                                              },
-                                              onExit: (_) {
-                                                if (kIsWeb && !isMobile) {
-                                                  setState(() =>
-                                                      _isHoveringBtn = false);
-                                                }
-                                              },
-                                              child: AnimatedScale(
-                                                duration: const Duration(
-                                                    milliseconds: 140),
-                                                scale: (_isHoveringBtn &&
-                                                        !isMobile &&
-                                                        !_isLoading)
-                                                    ? 1.02
-                                                    : 1.0,
-                                                child: SizedBox(
-                                                  height: isMobile ? 48 : 52,
-                                                  child: DecoratedBox(
-                                                    decoration: BoxDecoration(
-                                                      gradient:
-                                                          t.buttonGradient,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              isMobile
-                                                                  ? 10
-                                                                  : 12),
-                                                    ),
-                                                    child: ElevatedButton(
-                                                      style: ElevatedButton
-                                                          .styleFrom(
-                                                        backgroundColor:
-                                                            Colors.transparent,
-                                                        shadowColor:
-                                                            Colors.transparent,
-                                                        shape:
-                                                            RoundedRectangleBorder(
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(
-                                                                      isMobile
-                                                                          ? 10
-                                                                          : 12),
-                                                        ),
-                                                      ),
-                                                      onPressed: _isLoading
-                                                          ? null
-                                                          : _submit,
-                                                      child: _isLoading
-                                                          ? Row(
-                                                              mainAxisAlignment:
-                                                                  MainAxisAlignment
-                                                                      .center,
-                                                              children: [
-                                                                SizedBox(
-                                                                  width: 20,
-                                                                  height: 20,
-                                                                  child:
-                                                                      CircularProgressIndicator(
-                                                                    strokeWidth:
-                                                                        2,
-                                                                    valueColor:
-                                                                        AlwaysStoppedAnimation<
-                                                                            Color>(
-                                                                      Theme.of(
-                                                                              context)
-                                                                          .colorScheme
-                                                                          .onPrimary,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                                const SizedBox(
-                                                                    width: 8),
-                                                                const Text(
-                                                                    'Signing In...'),
-                                                              ],
-                                                            )
-                                                          : const Text(
-                                                              'Sign In',
-                                                              style: TextStyle(
-                                                                  fontSize: 17,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w600),
-                                                            ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-
-                                            SizedBox(
-                                                height: isMobile ? 16 : 18),
-
-                                            // Forgot password link
-                                            Center(
-                                              child: GestureDetector(
-                                                onTap: () {
-                                                  // TODO: handle forgot password
-                                                },
-                                                child: Padding(
-                                                  padding: EdgeInsets.all(
-                                                      isMobile ? 8 : 4),
-                                                  child: Text(
-                                                    'Forgot your password?',
-                                                    style: TextStyle(
-                                                      color: t.inputFocusBorder,
-                                                      fontSize: isMobile
-                                                          ? 13.5
-                                                          : 14.5,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                    ),
-                                                  ),
-                                                ),
+                                                height: isShortScreen ? 4 : 8),
+                                            Text(
+                                              'Sign in to your gym management account',
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                fontSize: isShortScreen
+                                                    ? 13
+                                                    : (isMobile ? 14.5 : 16),
+                                                height: 1.5,
+                                                color: t.textSecondary,
                                               ),
                                             ),
                                           ],
                                         ),
-                                      ),
-                                    ],
+                                        SizedBox(
+                                            height: isShortScreen
+                                                ? 16
+                                                : (isMobile ? 20 : 24)),
+
+                                        // Form
+                                        Form(
+                                          key: _formKey,
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.stretch,
+                                            children: [
+                                              // Username
+                                              _LabeledField(
+                                                label: 'Username',
+                                                textColor: t.textSecondary,
+                                                isShortScreen: isShortScreen,
+                                                child: Focus(
+                                                  onFocusChange: (_) =>
+                                                      setState(() {}),
+                                                  child: TextFormField(
+                                                    controller: _usernameCtrl,
+                                                    focusNode: _usernameFocus,
+                                                    textInputAction:
+                                                        TextInputAction.next,
+                                                    style: TextStyle(
+                                                        color: t.textPrimary,
+                                                        fontSize:
+                                                            isMobile ? 16 : 16),
+                                                    decoration: InputDecoration(
+                                                      hintText:
+                                                          'Enter your username',
+                                                      filled: true,
+                                                      fillColor: t.inputBg,
+                                                      contentPadding:
+                                                          EdgeInsets.symmetric(
+                                                        vertical: isShortScreen
+                                                            ? 12
+                                                            : (isMobile
+                                                                ? 14
+                                                                : 16),
+                                                        horizontal:
+                                                            isMobile ? 16 : 20,
+                                                      ),
+                                                      border: _outline(
+                                                          t.inputBorder),
+                                                      enabledBorder: _outline(
+                                                          t.inputBorder),
+                                                      focusedBorder: _outline(
+                                                          t.inputFocusBorder),
+                                                    ),
+                                                    validator: (v) {
+                                                      final value =
+                                                          (v ?? '').trim();
+                                                      if (value.isEmpty) {
+                                                        return 'Username is required';
+                                                      }
+                                                      if (value.length < 3) {
+                                                        return 'Username must be at least 3 characters';
+                                                      }
+                                                      return null;
+                                                    },
+                                                    onFieldSubmitted: (_) =>
+                                                        _passwordFocus
+                                                            .requestFocus(),
+                                                  ),
+                                                ),
+                                              ),
+
+                                              SizedBox(
+                                                  height: isShortScreen
+                                                      ? 12
+                                                      : (isMobile ? 16 : 18)),
+
+                                              // Password
+                                              _LabeledField(
+                                                label: 'Password',
+                                                textColor: t.textSecondary,
+                                                isShortScreen: isShortScreen,
+                                                child: Focus(
+                                                  onFocusChange: (_) =>
+                                                      setState(() {}),
+                                                  child: TextFormField(
+                                                    controller: _passwordCtrl,
+                                                    focusNode: _passwordFocus,
+                                                    obscureText: true,
+                                                    style: TextStyle(
+                                                        color: t.textPrimary,
+                                                        fontSize:
+                                                            isMobile ? 16 : 16),
+                                                    decoration: InputDecoration(
+                                                      hintText:
+                                                          'Enter your password',
+                                                      filled: true,
+                                                      fillColor: t.inputBg,
+                                                      contentPadding:
+                                                          EdgeInsets.symmetric(
+                                                        vertical: isShortScreen
+                                                            ? 12
+                                                            : (isMobile
+                                                                ? 14
+                                                                : 16),
+                                                        horizontal:
+                                                            isMobile ? 16 : 20,
+                                                      ),
+                                                      border: _outline(
+                                                          t.inputBorder),
+                                                      enabledBorder: _outline(
+                                                          t.inputBorder),
+                                                      focusedBorder: _outline(
+                                                          t.inputFocusBorder),
+                                                    ),
+                                                    validator: (v) {
+                                                      final value = (v ?? '');
+                                                      if (value
+                                                          .trim()
+                                                          .isEmpty) {
+                                                        return 'Password is required';
+                                                      }
+                                                      if (value.length < 4) {
+                                                        return 'Password must be at least 4 characters';
+                                                      }
+                                                      return null;
+                                                    },
+                                                    onFieldSubmitted: (_) =>
+                                                        _submit(),
+                                                  ),
+                                                ),
+                                              ),
+
+                                              SizedBox(
+                                                  height: isShortScreen
+                                                      ? 14
+                                                      : (isMobile ? 18 : 20)),
+
+                                              // Submit button
+                                              MouseRegion(
+                                                onEnter: (_) {
+                                                  if (kIsWeb &&
+                                                      !_isLoading &&
+                                                      !isMobile) {
+                                                    setState(() =>
+                                                        _isHoveringBtn = true);
+                                                  }
+                                                },
+                                                onExit: (_) {
+                                                  if (kIsWeb && !isMobile) {
+                                                    setState(() =>
+                                                        _isHoveringBtn = false);
+                                                  }
+                                                },
+                                                child: AnimatedScale(
+                                                  duration: const Duration(
+                                                      milliseconds: 140),
+                                                  scale: (_isHoveringBtn &&
+                                                          !isMobile &&
+                                                          !_isLoading)
+                                                      ? 1.02
+                                                      : 1.0,
+                                                  child: SizedBox(
+                                                    height: isShortScreen
+                                                        ? 44
+                                                        : (isMobile ? 48 : 52),
+                                                    child: DecoratedBox(
+                                                      decoration: BoxDecoration(
+                                                        gradient:
+                                                            t.buttonGradient,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(
+                                                                    isMobile
+                                                                        ? 10
+                                                                        : 12),
+                                                      ),
+                                                      child: ElevatedButton(
+                                                        style: ElevatedButton
+                                                            .styleFrom(
+                                                          backgroundColor:
+                                                              Colors
+                                                                  .transparent,
+                                                          shadowColor: Colors
+                                                              .transparent,
+                                                          shape:
+                                                              RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        isMobile
+                                                                            ? 10
+                                                                            : 12),
+                                                          ),
+                                                        ),
+                                                        onPressed: _isLoading
+                                                            ? null
+                                                            : _submit,
+                                                        child: _isLoading
+                                                            ? Row(
+                                                                mainAxisAlignment:
+                                                                    MainAxisAlignment
+                                                                        .center,
+                                                                children: [
+                                                                  SizedBox(
+                                                                    width: 20,
+                                                                    height: 20,
+                                                                    child:
+                                                                        CircularProgressIndicator(
+                                                                      strokeWidth:
+                                                                          2,
+                                                                      valueColor:
+                                                                          AlwaysStoppedAnimation<
+                                                                              Color>(
+                                                                        Theme.of(context)
+                                                                            .colorScheme
+                                                                            .onPrimary,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                  const SizedBox(
+                                                                      width: 8),
+                                                                  const Text(
+                                                                      'Signing In...'),
+                                                                ],
+                                                              )
+                                                            : const Text(
+                                                                'Sign In',
+                                                                style: TextStyle(
+                                                                    fontSize:
+                                                                        17,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w600),
+                                                              ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+
+                                              SizedBox(
+                                                  height: isShortScreen
+                                                      ? 12
+                                                      : (isMobile ? 16 : 18)),
+
+                                              // Forgot password link
+                                              Center(
+                                                child: GestureDetector(
+                                                  onTap: () {
+                                                    // TODO: handle forgot password
+                                                  },
+                                                  child: Padding(
+                                                    padding: EdgeInsets.all(
+                                                        isMobile ? 8 : 4),
+                                                    child: Text(
+                                                      'Forgot your password?',
+                                                      style: TextStyle(
+                                                        color:
+                                                            t.inputFocusBorder,
+                                                        fontSize: isShortScreen
+                                                            ? 12.5
+                                                            : (isMobile
+                                                                ? 13.5
+                                                                : 14.5),
+                                                        fontWeight:
+                                                            FontWeight.w500,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -618,11 +673,13 @@ class _LabeledField extends StatelessWidget {
   final String label;
   final Color textColor;
   final Widget child;
+  final bool isShortScreen;
 
   const _LabeledField({
     required this.label,
     required this.textColor,
     required this.child,
+    this.isShortScreen = false,
   });
 
   @override
@@ -632,11 +689,11 @@ class _LabeledField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: 6),
+          padding: EdgeInsets.only(bottom: isShortScreen ? 4 : 6),
           child: Text(
             label,
             style: TextStyle(
-              fontSize: isMobile ? 13.5 : 14.5,
+              fontSize: isShortScreen ? 12.5 : (isMobile ? 13.5 : 14.5),
               fontWeight: FontWeight.w600,
               color: textColor,
             ),

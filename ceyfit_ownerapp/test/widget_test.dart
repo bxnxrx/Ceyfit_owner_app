@@ -1,30 +1,69 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:ceyfit_ownerapp/main.dart';
+import '../lib/main.dart';
+import '../lib/login_page.dart';
+import '../lib/gym_owner_dashboard.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+  testWidgets('CeyFit app launches and shows login page',
+      (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(const CeyFitApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // Wait for animations to complete
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    // Verify that our app launches successfully
+    expect(find.byType(MaterialApp), findsOneWidget);
+
+    // Verify that the login page is displayed
+    expect(find.byType(LoginPage), findsOneWidget);
+
+    // Verify key login elements are present
+    expect(find.text('Welcome Back'), findsOneWidget);
+    expect(find.text('Sign in to your gym management account'), findsOneWidget);
+
+    // Verify form fields exist
+    expect(find.byType(TextFormField),
+        findsNWidgets(2)); // Username and password fields
+
+    // Verify login button exists
+    expect(find.text('Sign In'), findsOneWidget);
+
+    // Verify forgot password link
+    expect(find.text('Forgot your password?'), findsOneWidget);
+  });
+
+  testWidgets('Login form validation works', (WidgetTester tester) async {
+    await tester.pumpWidget(const CeyFitApp());
+    await tester.pumpAndSettle();
+
+    // Try to submit empty form
+    await tester.tap(find.text('Sign In'));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Should show validation errors
+    expect(find.text('Username is required'), findsOneWidget);
+    expect(find.text('Password is required'), findsOneWidget);
+  });
+
+  testWidgets('Login with valid credentials', (WidgetTester tester) async {
+    await tester.pumpWidget(const CeyFitApp());
+    await tester.pumpAndSettle();
+
+    // Enter valid credentials
+    await tester.enterText(find.byType(TextFormField).first, 'admin');
+    await tester.enterText(find.byType(TextFormField).last, '1234');
+
+    // Submit form
+    await tester.tap(find.text('Sign In'));
+    await tester.pump();
+
+    // Wait for login process and navigation
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+
+    // Should navigate to dashboard - check for dashboard content instead
+    expect(find.text('Good morning, Owner! 👋'), findsOneWidget);
   });
 }
